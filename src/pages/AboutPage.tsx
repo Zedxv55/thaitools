@@ -2,14 +2,14 @@ import { Link } from 'react-router-dom';
 import { Cpu, Lock, Zap } from 'lucide-react';
 import { SeoHead } from '../components/seo/SeoHead';
 import { SITE_CONFIG } from '../config/site';
-import { TOOLS_REGISTRY } from '../data/toolsRegistry';
+import { TOOL_COUNT } from '../data/stats';
 
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <SeoHead
         title={`เกี่ยวกับเรา – ${SITE_CONFIG.brandName}`}
-        description="รู้จัก ThaiTools ศูนย์รวมเครื่องมือออนไลน์ฟรีภาษาไทยที่ออกแบบมาให้ประมวลผลในเบราว์เซอร์ 100% รวดเร็ว ปลอดภัย และเป็นมิตรกับมือถือ"
+        description={`รู้จัก ThaiTools ศูนย์รวม ${TOOL_COUNT} เครื่องมือออนไลน์ฟรีภาษาไทยที่ออกแบบมาให้ประมวลผลในเบราว์เซอร์ 100% รวดเร็ว ปลอดภัย และเป็นมิตรกับมือถือ`}
         path="/about"
       />
 
@@ -18,7 +18,7 @@ export default function AboutPage() {
           เกี่ยวกับ {SITE_CONFIG.brandName} ({SITE_CONFIG.brandNameTh})
         </h1>
         <p className="text-base leading-relaxed text-slate-600 dark:text-slate-300">
-          ศูนย์รวมเครื่องมือออนไลน์ฟรีภาษาไทย {TOOLS_REGISTRY.length} รายการ (และกำลังขยายต่อเนื่อง)
+          ศูนย์รวมเครื่องมือออนไลน์ฟรีภาษาไทย {TOOL_COUNT.toLocaleString('th-TH')} รายการ (และกำลังขยายต่อเนื่อง)
           เพื่อช่วยให้คนไทยทำงานเอกสาร จัดการรูปภาพ และคำนวณเรื่องการเงิน-สุขภาพได้สะดวกรวดเร็วโดยไม่ต้องกังวลเรื่องความเป็นส่วนตัว
         </p>
       </header>

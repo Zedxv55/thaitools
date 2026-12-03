@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Clock, Pin, Search, X } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Clock, Pin, Search, Sparkles, X } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
+import { CATEGORY_TOOL_COUNTS, getNewestTools, TOOL_COUNT } from '../data/stats';
 import { getToolBySlug, TOOLS_REGISTRY } from '../data/toolsRegistry';
 import { SITE_CONFIG } from '../config/site';
 import { SeoHead } from '../components/seo/SeoHead';
@@ -13,12 +14,25 @@ import type { ToolMeta } from '../types/tool';
 const PAGE_SIZE = 60;
 
 export default function HomePage() {
-  const [rawQuery, setRawQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialQuery = searchParams.get('q') ?? '';
+  const [rawQuery, setRawQuery] = useState(initialQuery);
+  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [visibleLimit, setVisibleLimit] = useState<number>(PAGE_SIZE);
   const [favorites, setFavorites] = useState<string[]>(() => getFavoriteSlugs());
   const [recents] = useState<string[]>(() => getRecentSlugs());
+
+  // Sync ?q= changes triggered externally (e.g., from Assistant Orb)
+  useEffect(() => {
+    const paramQ = searchParams.get('q') ?? '';
+    if (paramQ !== rawQuery && paramQ !== debouncedQuery) {
+      setRawQuery(paramQ);
+      setDebouncedQuery(paramQ);
+      setSelectedCategory('all');
+      setVisibleLimit(PAGE_SIZE);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -27,6 +41,16 @@ export default function HomePage() {
     }, 150);
     return () => window.clearTimeout(timer);
   }, [rawQuery]);
+
+  const clearSearch = () => {
+    setRawQuery('');
+    setDebouncedQuery('');
+    if (searchParams.has('q')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('q');
+      setSearchParams(next, { replace: true });
+    }
+  };
 
   const filteredTools = useMemo(
     () => searchTools(TOOLS_REGISTRY, debouncedQuery, selectedCategory),
@@ -54,25 +78,37 @@ export default function HomePage() {
     [recents],
   );
 
+  const newestTools = useMemo(() => getNewestTools(6), []);
+
   const handleToggleFav = (slug: string) => {
     setFavorites(toggleFavoriteSlug(slug));
   };
 
-  const homeJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: SITE_CONFIG.brandName,
-    url: SITE_CONFIG.siteUrl,
-    inLanguage: 'th',
-    description: SITE_CONFIG.defaultDescription,
-  };
+  const homeJsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: SITE_CONFIG.brandName,
+      url: SITE_CONFIG.siteUrl,
+      inLanguage: 'th',
+      description: SITE_CONFIG.defaultDescription,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: SITE_CONFIG.brandName,
+      url: SITE_CONFIG.siteUrl,
+      logo: `${SITE_CONFIG.siteUrl}/logo-mark.png`,
+      email: SITE_CONFIG.contactEmail,
+    },
+  ];
 
   const showQuickSections = !debouncedQuery.trim() && selectedCategory === 'all';
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
       <SeoHead
-        title={`${SITE_CONFIG.brandName} – ศูนย์รวมเครื่องมือออนไลน์ฟรีภาษาไทย 100% ในเบราว์เซอร์`}
+        title={`${SITE_CONFIG.brandName} – ศูนย์รวม ${TOOL_COUNT} เครื่องมือออนไลน์ฟรีภาษาไทย 100% ในเบราว์เซอร์`}
         description={SITE_CONFIG.defaultDescription}
         path="/"
         jsonLd={homeJsonLd}
@@ -83,10 +119,10 @@ export default function HomePage() {
         <div className="max-w-3xl space-y-4">
           <LocalProcessingBadge />
           <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 dark:text-white text-balance leading-tight">
-            ศูนย์รวมเครื่องมือออนไลน์ฟรี สำหรับคนไทย
+            ศูนย์รวม {TOOL_COUNT.toLocaleString('th-TH')} เครื่องมือออนไลน์ฟรี สำหรับคนไทย
           </h1>
           <p className="text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-            จัดการรูปภาพ เอกสาร PDF ข้อความ การเงิน ภาษี และเครื่องมือนักพัฒนา ครบจบในหน้าเดียว ไม่ต้องติดตั้งโปรแกรม ไม่จำกัดจำนวนครั้ง
+            รวม {TOOL_COUNT.toLocaleString('th-TH')} เครื่องมือครอบคลุม {CATEGORIES.length} หมวดหมู่ จัดการรูปภาพ เอกสาร PDF ข้อความ การเงิน ภาษี และเครื่องมือนักพัฒนา ครบจบในหน้าเดียว ไม่ต้องติดตั้งโปรแกรม
           </p>
         </div>
 
@@ -105,16 +141,13 @@ export default function HomePage() {
               type="search"
               value={rawQuery}
               onChange={(e) => setRawQuery(e.target.value)}
-              placeholder="ค้นหาเครื่องมือ เช่น บีบอัดภาพ, รวม PDF, VAT, PromptPay, คำอ่านบาท..."
+              placeholder={`ค้นหาจาก ${TOOL_COUNT.toLocaleString('th-TH')} เครื่องมือ เช่น บีบอัดภาพ, รวม PDF, VAT, PromptPay...`}
               className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 pl-12 pr-11 py-3.5 text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:outline-2 focus:outline-teal-600"
             />
             {rawQuery && (
               <button
                 type="button"
-                onClick={() => {
-                  setRawQuery('');
-                  setDebouncedQuery('');
-                }}
+                onClick={clearSearch}
                 aria-label="ล้างคำค้นหา"
                 className="absolute right-3 rounded-lg p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               >
@@ -138,11 +171,11 @@ export default function HomePage() {
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >
-            ทั้งหมด ({TOOLS_REGISTRY.length})
+            ทั้งหมด ({TOOL_COUNT})
           </button>
 
           {CATEGORIES.map((cat) => {
-            const count = TOOLS_REGISTRY.filter((t) => t.category === cat.id).length;
+            const count = CATEGORY_TOOL_COUNTS[cat.id] ?? 0;
             const active = selectedCategory === cat.id;
             return (
               <button
@@ -167,6 +200,28 @@ export default function HomePage() {
           })}
         </div>
       </section>
+
+      {/* Newest Tools Section (within 30 days) */}
+      {showQuickSections && newestTools.length > 0 && (
+        <section aria-labelledby="newest-heading" className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            <h2 id="newest-heading" className="text-lg font-bold text-slate-900 dark:text-white">
+              เพิ่มใหม่ล่าสุด
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {newestTools.map((tool) => (
+              <ToolCard
+                key={`new-${tool.slug}`}
+                tool={tool}
+                isFavorite={favorites.includes(tool.slug)}
+                onToggleFavorite={handleToggleFav}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Favorites Section */}
       {showQuickSections && favoriteTools.length > 0 && (
@@ -232,7 +287,7 @@ export default function HomePage() {
                 : `หมวด${CATEGORIES.find((c) => c.id === selectedCategory)?.name ?? ''}`}
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 tabular-nums">
-            พบ {filteredTools.length.toLocaleString('th-TH')} เครื่องมือ
+            พบ {filteredTools.length.toLocaleString('th-TH')} จาก {TOOL_COUNT.toLocaleString('th-TH')} เครื่องมือ
           </p>
         </div>
 
@@ -247,13 +302,12 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => {
-                setRawQuery('');
-                setDebouncedQuery('');
+                clearSearch();
                 setSelectedCategory('all');
               }}
               className="rounded-lg bg-teal-600 hover:bg-teal-700 px-4 py-2 text-sm font-medium text-white transition-colors"
             >
-              แสดงเครื่องมือทั้งหมด
+              แสดงเครื่องมือทั้งหมด ({TOOL_COUNT})
             </button>
           </div>
         ) : (
@@ -287,11 +341,11 @@ export default function HomePage() {
       {/* Categories Directory */}
       <section aria-labelledby="categories-heading" className="border-t border-slate-200 dark:border-slate-800 pt-10 space-y-5">
         <h2 id="categories-heading" className="text-xl font-bold text-slate-900 dark:text-white">
-          สำรวจตามหมวดหมู่
+          สำรวจตามหมวดหมู่ ({CATEGORIES.length} หมวด)
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {CATEGORIES.map((cat) => {
-            const count = TOOLS_REGISTRY.filter((t) => t.category === cat.id).length;
+            const count = CATEGORY_TOOL_COUNTS[cat.id] ?? 0;
             return (
               <Link
                 key={cat.id}

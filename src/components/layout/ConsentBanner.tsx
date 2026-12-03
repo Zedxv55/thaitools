@@ -21,11 +21,13 @@ export function ConsentBanner() {
     saveConsentStatus('accepted');
     loadAdSenseScriptOnce();
     setVisible(false);
+    window.dispatchEvent(new CustomEvent('thaitools:consent-change', { detail: 'accepted' }));
   };
 
   const handleReject = () => {
     saveConsentStatus('rejected');
     setVisible(false);
+    window.dispatchEvent(new CustomEvent('thaitools:consent-change', { detail: 'rejected' }));
   };
 
   return (

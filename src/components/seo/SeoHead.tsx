@@ -12,6 +12,7 @@ interface SeoHeadProps {
 export function SeoHead({ title, description, path, noindex = false, jsonLd }: SeoHeadProps) {
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
   const canonicalUrl = `${SITE_CONFIG.siteUrl}${cleanPath === '/' ? '/' : cleanPath}`;
+  const ogImageUrl = `${SITE_CONFIG.siteUrl}/og-image.png`;
   const fullTitle = title.includes(SITE_CONFIG.brandName)
     ? title
     : `${title} | ${SITE_CONFIG.brandName}`;
@@ -32,10 +33,14 @@ export function SeoHead({ title, description, path, noindex = false, jsonLd }: S
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonicalUrl} />
+      <meta property="og:image" content={ogImageUrl} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
 
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={ogImageUrl} />
 
       {schemas.map((schema, idx) => (
         <script key={idx} type="application/ld+json">

@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ChevronDown, ChevronRight, Lightbulb, Pin } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, Lightbulb, Pin } from 'lucide-react';
 import type { SeoGuide, ToolMeta } from '../../types/tool';
 import { getCategoryById } from '../../data/categories';
 import { getToolBySlug, getToolsByCategory } from '../../data/toolsRegistry';
 import { loadToolGuide } from '../../data/guides';
+import { isAdSenseConfigured } from '../../config/ads';
 import { getFavoriteSlugs, toggleFavoriteSlug } from '../../utils/storage';
 import { AdSlot } from '../ads/AdSlot';
 import { LocalProcessingBadge } from './LocalProcessingBadge';
@@ -24,6 +25,11 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
 
   const { provided, guide: providedGuide } = useProvidedToolGuide(tool.slug);
   const [fallbackGuide, setFallbackGuide] = useState<SeoGuide | null>(null);
+
+  useEffect(() => {
+    setOpenFaqIdx(0);
+    setFallbackGuide(null);
+  }, [tool.slug]);
 
   useEffect(() => {
     if (provided) return;
@@ -46,9 +52,10 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
     .map((slug) => getToolBySlug(slug))
     .filter((t): t is ToolMeta => Boolean(t));
 
-  const categorySiblings = getToolsByCategory(tool.category)
-    .filter((t) => t.slug !== tool.slug)
-    .slice(0, 4);
+  const allCategorySiblings = getToolsByCategory(tool.category).filter((t) => t.slug !== tool.slug);
+  const categorySiblings = allCategorySiblings.slice(0, 8);
+  const remainingSiblingCount = Math.max(0, allCategorySiblings.length - categorySiblings.length);
+  const showSidebarAd = import.meta.env.DEV || isAdSenseConfigured();
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
@@ -116,8 +123,8 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
       {/* Top AdSlot (kept >= 24px away from controls) */}
       <AdSlot position="top" />
 
-      {/* Main Tool Workspace + Optional Sidebar */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-8 items-start">
+      {/* Main Tool Workspace + Optional Sidebar Ad */}
+      <div className={`grid grid-cols-1 ${showSidebarAd ? 'lg:grid-cols-[1fr_280px]' : ''} gap-8 items-start`}>
         <section
           aria-label="พื้นที่ใช้งานเครื่องมือ"
           className="min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6"
@@ -125,31 +132,55 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
           {children}
         </section>
 
-        <aside className="space-y-6">
-          <AdSlot position="sidebar" className="!my-0" />
-
-          {categorySiblings.length > 0 && (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
-                เครื่องมืออื่นในหมวด{category?.name}
-              </h2>
-              <ul className="space-y-2">
-                {categorySiblings.map((sib) => (
-                  <li key={sib.slug}>
-                    <Link
-                      to={`/tools/${sib.slug}`}
-                      className="flex items-center gap-2.5 rounded-lg p-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                    >
-                      <ToolIcon name={sib.icon} className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
-                      <span className="truncate">{sib.title}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </aside>
+        {showSidebarAd && (
+          <div className="space-y-6">
+            <AdSlot position="sidebar" className="!my-0" />
+          </div>
+        )}
       </div>
+
+      {/* Same-Category Horizontal Strip directly near workspace */}
+      {categorySiblings.length > 0 && (
+        <nav
+          aria-label="เครื่องมือในหมวดเดียวกัน"
+          className="mt-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">
+                เครื่องมือในหมวดเดียวกัน ({category?.name})
+              </h2>
+              {remainingSiblingCount > 0 && (
+                <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums">
+                  อีก {remainingSiblingCount} เครื่องมือในหมวดนี้
+                </span>
+              )}
+            </div>
+            {category && (
+              <Link
+                to={`/category/${category.id}`}
+                className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap"
+              >
+                <span>ดูทั้งหมวด{category.name}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            )}
+          </div>
+
+          <div className="flex items-stretch gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible">
+            {categorySiblings.map((sib) => (
+              <Link
+                key={sib.slug}
+                to={`/tools/${sib.slug}`}
+                className="flex items-center gap-2.5 shrink-0 min-w-[200px] sm:min-w-0 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 px-3 py-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-teal-500/70 hover:text-teal-700 dark:hover:text-teal-300 hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-colors"
+              >
+                <ToolIcon name={sib.icon} className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
+                <span className="truncate">{sib.title}</span>
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
 
       {/* Bottom AdSlot */}
       <AdSlot position="bottom" />

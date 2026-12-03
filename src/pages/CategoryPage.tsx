@@ -39,8 +39,8 @@ export default function CategoryPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <SeoHead
-        title={`เครื่องมือหมวด${category.name} (${category.nameEn}) ออนไลน์ฟรี`}
-        description={category.description}
+        title={`เครื่องมือหมวด${category.name} (${tools.length} เครื่องมือ) ออนไลน์ฟรี`}
+        description={`รวม ${tools.length} เครื่องมือหมวด${category.name} (${category.nameEn}): ${category.description}`}
         path={`/category/${category.id}`}
         jsonLd={jsonLd}
       />

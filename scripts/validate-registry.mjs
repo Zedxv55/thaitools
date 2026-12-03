@@ -54,8 +54,15 @@ function main() {
 
   const seenIds = new Set();
   const seenSlugs = new Set();
+  const seenDescriptions = new Set();
   const seenIntros = new Set();
+  const seenLongSentences = new Map();
   const allSlugs = new Set(tools.map((t) => t.slug));
+
+  const BOILERPLATE_DESC_PATTERNS = [
+    /^เครื่องมือออนไลน์ฟรีสำหรับ/,
+    /ประมวลผลในเบราว์เซอร์ 100% ปลอดภัย ไม่เก็บข้อมูล$/,
+  ];
 
   for (const tool of tools) {
     const label = tool.slug || tool.id || '(unknown)';
@@ -69,6 +76,21 @@ function main() {
 
     if ('seoGuide' in tool) {
       errors.push(`[${label}] ห้ามใส่ seoGuide ใน toolsRegistry.ts ให้แยกเก็บไว้ใน src/data/guides/${label}.ts`);
+    }
+
+    // Anti-Thin Content check on description
+    const desc = (tool.description || '').trim();
+    if (desc.length < 80) {
+      errors.push(`[${label}] description สั้นเกินไป (${desc.length} ตัวอักษร, ต้องอย่างน้อย 80 ตัวอักษร)`);
+    }
+    if (seenDescriptions.has(desc)) {
+      errors.push(`[${label}] description ซ้ำกับเครื่องมืออื่น`);
+    }
+    seenDescriptions.add(desc);
+    for (const pat of BOILERPLATE_DESC_PATTERNS) {
+      if (pat.test(desc)) {
+        errors.push(`[${label}] description เข้าข่ายประโยคเทมเพลตสำเร็จรูป (${pat.source})`);
+      }
     }
 
     if (!Array.isArray(tool.keywords) || tool.keywords.length < 2) {
@@ -104,14 +126,23 @@ function main() {
       errors.push(`[${label}] ไม่พบไฟล์คู่มือ src/data/guides/${tool.slug}.ts หรือไม่มี export default`);
     } else {
       const { intro = '', steps = [], faq = [], tips = [] } = guide;
+      const cleanIntro = intro.trim();
 
-      if (seenIntros.has(intro.trim())) {
+      if (seenIntros.has(cleanIntro)) {
         errors.push(`[${label}] seoGuide.intro ซ้ำกับเครื่องมืออื่น (ห้ามก๊อปปี้เนื้อหาซ้ำ)`);
       }
-      seenIntros.add(intro.trim());
+      seenIntros.add(cleanIntro);
 
-      if (!Array.isArray(steps) || steps.length < 3) {
-        errors.push(`[${label}] seoGuide.steps ต้องมีอย่างน้อย 3 ขั้นตอน`);
+      if (cleanIntro.length < 360) {
+        errors.push(`[${label}] seoGuide.intro สั้นเกินไป (${cleanIntro.length} ตัวอักษร, ต้องอย่างน้อย 360 ตัวอักษร)`);
+      }
+      const introWordCount = countThaiAndEnglishWords(cleanIntro);
+      if (introWordCount < 70) {
+        errors.push(`[${label}] seoGuide.intro มีคำน้อยเกินไป (${introWordCount} คำ, ต้องอย่างน้อย 70 คำ)`);
+      }
+
+      if (!Array.isArray(steps) || steps.length < 4) {
+        errors.push(`[${label}] seoGuide.steps ต้องมีอย่างน้อย 4 ขั้นตอน (ปัจจุบันมี ${steps?.length || 0})`);
       }
       if (!Array.isArray(tips) || tips.length < 2) {
         errors.push(`[${label}] seoGuide.tips ต้องมีอย่างน้อย 2 ข้อ`);
@@ -126,21 +157,40 @@ function main() {
         });
       }
 
-      const fullGuideText = [
-        intro,
+      const chunks = [
+        cleanIntro,
         ...(Array.isArray(steps) ? steps : []),
         ...(Array.isArray(tips) ? tips : []),
         ...(Array.isArray(faq) ? faq.flatMap((f) => [f.q, f.a]) : []),
-      ].join(' ');
+      ];
 
+      for (const chunk of chunks) {
+        const lines = String(chunk || '').split(/\n+/);
+        for (const line of lines) {
+          const clean = line.trim();
+          if (clean.length >= 50) {
+            const owner = seenLongSentences.get(clean);
+            if (owner && owner !== label) {
+              errors.push(`[${label}] พบประโยคคู่มือซ้ำกับ "${owner}": "${clean.slice(0, 60)}..."`);
+            } else {
+              seenLongSentences.set(clean, label);
+            }
+          }
+        }
+      }
+
+      const fullGuideText = chunks.join(' ');
       const wordCount = countThaiAndEnglishWords(fullGuideText);
-      if (wordCount < 150) {
-        errors.push(`[${label}] seoGuide สั้นเกินไป (${wordCount} คำ, ต้องอย่างน้อย 150 คำ)`);
+      if (wordCount < 200) {
+        errors.push(`[${label}] seoGuide สั้นเกินไป (${wordCount} คำ, ต้องอย่างน้อย 200 คำ)`);
       }
     }
 
     // relatedSlugs check
-    if (Array.isArray(tool.relatedSlugs)) {
+    if (!Array.isArray(tool.relatedSlugs) || tool.relatedSlugs.length < 2) {
+      errors.push(`[${label}] relatedSlugs ต้องระบุอย่างน้อย 2 เครื่องมือที่เกี่ยวข้อง`);
+    } else {
+      const seenRel = new Set();
       for (const rel of tool.relatedSlugs) {
         if (rel === tool.slug) {
           errors.push(`[${label}] relatedSlugs ห้ามอ้างอิงถึงตัวเอง (${rel})`);
@@ -148,6 +198,10 @@ function main() {
         if (!allSlugs.has(rel)) {
           errors.push(`[${label}] relatedSlugs อ้างอิงถึง slug ที่ไม่มีอยู่จริง: "${rel}"`);
         }
+        if (seenRel.has(rel)) {
+          errors.push(`[${label}] relatedSlugs มี slug ซ้ำ: "${rel}"`);
+        }
+        seenRel.add(rel);
       }
     }
 

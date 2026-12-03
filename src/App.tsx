@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { ThemeProvider } from './components/layout/ThemeProvider';
 import { Header } from './components/layout/Header';
@@ -15,6 +15,15 @@ const AboutPage = lazy(() => import('./pages/AboutPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const TermsPage = lazy(() => import('./pages/TermsPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const AssistantOrb = lazy(() => import('./components/shared/AssistantOrb'));
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [pathname]);
+  return null;
+}
 
 function RouteFallback() {
   return (
@@ -25,11 +34,27 @@ function RouteFallback() {
 }
 
 export default function App() {
+  const [orbReady, setOrbReady] = useState(false);
+
+  useEffect(() => {
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (win.requestIdleCallback) {
+      const id = win.requestIdleCallback(() => setOrbReady(true), { timeout: 600 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => setOrbReady(true), 250);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <HelmetProvider>
       <ThemeProvider>
         <ToastProvider>
           <BrowserRouter>
+            <ScrollToTop />
             <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
               <Header />
               <main className="flex-1">
@@ -48,6 +73,11 @@ export default function App() {
               </main>
               <Footer />
               <ConsentBanner />
+              {orbReady && (
+                <Suspense fallback={null}>
+                  <AssistantOrb />
+                </Suspense>
+              )}
             </div>
           </BrowserRouter>
         </ToastProvider>

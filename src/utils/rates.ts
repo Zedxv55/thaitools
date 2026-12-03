@@ -86,3 +86,78 @@ export const WITHHOLDING_TAX_PRESETS = [
   { rate: 10, label: '10% — เงินปันผล' },
   { rate: 15, label: '15% — ดอกเบี้ย / ค่าลิขสิทธิ์ (บางกรณี)' },
 ] as const;
+
+export const RATES_METADATA = {
+  updatedAt: '2026-12-03',
+  statutoryYearBE: THAI_STATUTORY_YEAR_BE,
+  sources: {
+    taxAndVat: 'กรมสรรพากร (ประมวลรัษฎากร ณ ปี พ.ศ. 2569)',
+    laborAndSso: 'กรมสวัสดิการและคุ้มครองแรงงาน และสำนักงานประกันสังคม (ณ ปี พ.ศ. 2569)',
+    civilInterest: 'พ.ร.ก. แก้ไขเพิ่มเติมประมวลกฎหมายแพ่งและพาณิชย์ พ.ศ. 2564 (มาตรา 7 และมาตรา 224)',
+    holidays2026: 'ประกาศสำนักนายกรัฐมนตรี และธนาคารแห่งประเทศไทย ปฏิทินวันหยุดประจำปี พ.ศ. 2569 (2026)',
+  },
+  legalDisclaimer:
+    'แบบฟอร์มและตัวเลขทั้งหมดจัดทำขึ้นเพื่อเป็นข้อมูลอ้างอิงเบื้องต้นเท่านั้น ไม่มีผลผูกพันแทนคำปรึกษาทางกฎหมาย ควรให้ทนายความหรือผู้เชี่ยวชาญตรวจสอบก่อนลงนาม',
+  medicalDisclaimer:
+    'ผลลัพธ์จากเครื่องคำนวณทางการแพทย์ใช้เพื่อการศึกษาและอ้างอิงเบื้องต้นสำหรับบุคลากรหรือประชาชนเท่านั้น ไม่ใช่การวินิจฉัยโรคหรือคำสั่งรักษา ควรปรึกษาแพทย์หรือเภสัชกรเสมอ',
+} as const;
+
+/** อัตราดอกเบี้ยตามประมวลกฎหมายแพ่งและพาณิชย์ (แก้ไขเพิ่มเติม พ.ศ. 2564) */
+export const THAI_CIVIL_INTEREST_RATES = {
+  /** ดอกเบี้ยกรณีไม่ได้กำหนดอัตรากันไว้ (ป.พ.พ. มาตรา 7) */
+  statutoryDefaultRatePercent: 3.0,
+  /** ดอกเบี้ยผิดนัดชำระหนี้ (3% + เพิ่ม 2% = 5% ต่อปี ตาม ป.พ.พ. มาตรา 224) */
+  defaultInterestRatePercent: 5.0,
+  /** เพดานดอกเบี้ยสัญญากู้ยืมเงินทั่วไป (ป.พ.พ. มาตรา 654 และ พ.ร.บ. ห้ามเรียกดอกเบี้ยเกินอัตรา 2560) */
+  maxContractLoanRatePercent: 15.0,
+} as const;
+
+/** อัตราอากรแสตมป์เบื้องต้นตามบัญชีอัตราอากรแสตมป์ กรมสรรพากร */
+export const THAI_STAMP_DUTY_RATES = [
+  { id: 'hire-of-work', label: 'สัญญาจ้างทำของ / จ้างบริการ', unitBaht: 1000, stampPerUnit: 1, minStamp: 1 },
+  { id: 'lease', label: 'สัญญาเช่าอสังหาริมทรัพย์ / ยานพาหนะ', unitBaht: 1000, stampPerUnit: 1, minStamp: 1 },
+  { id: 'loan', label: 'สัญญากู้ยืมเงิน', unitBaht: 2000, stampPerUnit: 1, minStamp: 1, maxStamp: 10000 },
+  { id: 'poa-single', label: 'หนังสือมอบอำนาจ (กระทำการครั้งเดียว)', flatStamp: 10 },
+  { id: 'poa-multi', label: 'หนังสือมอบอำนาจ (กระทำการหลายครั้ง)', flatStamp: 30 },
+] as const;
+
+export interface ThaiPublicHoliday2026 {
+  date: string; // YYYY-MM-DD
+  nameTh: string;
+  isSubstitute?: boolean;
+}
+
+/** วันหยุดราชการและวันหยุดสำคัญประเทศไทย ประจำปี พ.ศ. 2569 (2026) */
+export const THAI_PUBLIC_HOLIDAYS_2026: readonly ThaiPublicHoliday2026[] = [
+  { date: '2026-01-01', nameTh: 'วันขึ้นปีใหม่' },
+  { date: '2026-01-02', nameTh: 'วันหยุดเพิ่มกรณีพิเศษ (ปีใหม่ 2569)', isSubstitute: true },
+  { date: '2026-03-03', nameTh: 'วันมาฆบูชา' },
+  { date: '2026-04-06', nameTh: 'วันจักรี' },
+  { date: '2026-04-13', nameTh: 'วันสงกรานต์ (วันผู้สูงอายุแห่งชาติ)' },
+  { date: '2026-04-14', nameTh: 'วันสงกรานต์ (วันครอบครัว)' },
+  { date: '2026-04-15', nameTh: 'วันสงกรานต์ (วันเถลิงศก)' },
+  { date: '2026-05-01', nameTh: 'วันแรงงานแห่งชาติ' },
+  { date: '2026-05-04', nameTh: 'วันฉัตรมงคล' },
+  { date: '2026-05-31', nameTh: 'วันวิสาขบูชา' },
+  { date: '2026-06-01', nameTh: 'ชดเชยวันวิสาขบูชา', isSubstitute: true },
+  { date: '2026-06-03', nameTh: 'วันเฉลิมพระชนมพรรษาสมเด็จพระนางเจ้าฯ พระบรมราชินี' },
+  { date: '2026-07-28', nameTh: 'วันเฉลิมพระชนมพรรษาพระบาทสมเด็จพระเจ้าอยู่หัว' },
+  { date: '2026-07-29', nameTh: 'วันอาสาฬหบูชา' },
+  { date: '2026-07-30', nameTh: 'วันเข้าพรรษา' },
+  { date: '2026-08-12', nameTh: 'วันเฉลิมพระชนมพรรษาพระบรมราชชนนีพันปีหลวง และวันแม่แห่งชาติ' },
+  { date: '2026-10-13', nameTh: 'วันนวมินทรมหาราช' },
+  { date: '2026-10-23', nameTh: 'วันปิยมหาราช' },
+  { date: '2026-12-05', nameTh: 'วันชาติ และวันพ่อแห่งชาติ' },
+  { date: '2026-12-07', nameTh: 'ชดเชยวันชาติ และวันพ่อแห่งชาติ', isSubstitute: true },
+  { date: '2026-12-10', nameTh: 'วันรัฐธรรมนูญ' },
+  { date: '2026-12-31', nameTh: 'วันสิ้นปี' },
+] as const;
+
+export const VAT_REFUND_THAILAND_RULES = {
+  updatedAt: '2026-12-03',
+  source: 'กรมสรรพากร (VAT Refund for Tourists ประเทศไทย)',
+  minPurchasePerStorePerDayBaht: 2000,
+  minTotalClaimBaht: 2000,
+  vatRatePercent: 7,
+} as const;
+

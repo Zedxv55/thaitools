@@ -30,6 +30,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes orb-breathe {
+  0%, 100% {
+    box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.38), 0 0 0 0 rgba(13, 148, 136, 0.28);
+  }
+  50% {
+    box-shadow: 0 14px 32px -4px rgba(147, 51, 234, 0.45), 0 0 0 9px rgba(13, 148, 136, 0);
+  }
+}
+
+.orb-breathe {
+  animation: orb-breathe 3.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

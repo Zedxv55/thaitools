@@ -25,5 +25,6 @@ export interface ToolMeta {
   category: CategoryId;
   icon: string;
   relatedSlugs: string[];
+  addedAt?: string;
   component: () => Promise<{ default: ComponentType }>;
 }

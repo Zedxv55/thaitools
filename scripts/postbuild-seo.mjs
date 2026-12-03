@@ -27,8 +27,9 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-function buildPageHtml(templateHtml, { title, description, canonical, jsonLdList = [], bodyHtml }) {
+function buildPageHtml(templateHtml, { title, description, canonical, siteUrl, jsonLdList = [], bodyHtml }) {
   let html = templateHtml;
+  const ogImage = `${siteUrl}/og-image.png`;
 
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`);
   html = html.replace(
@@ -42,6 +43,14 @@ function buildPageHtml(templateHtml, { title, description, canonical, jsonLdList
   html = html.replace(
     /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
     `<meta property="og:description" content="${escapeHtml(description)}" />`,
+  );
+  html = html.replace(
+    /<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/,
+    `<meta property="og:image" content="${escapeHtml(ogImage)}" />`,
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/,
+    `<meta name="twitter:image" content="${escapeHtml(ogImage)}" />`,
   );
 
   const ldScripts = jsonLdList
@@ -76,15 +85,18 @@ function main() {
   const templateHtml = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
   const categories = loadCategories();
   const tools = loadToolsRegistry();
+  const toolCount = tools.length;
   const today = new Date().toISOString().slice(0, 10);
 
   const sitemapUrls = [];
 
   // 1. Home Page
+  const homeTitle = `ThaiTools – ศูนย์รวม ${toolCount} เครื่องมือออนไลน์ฟรีภาษาไทย 100% ในเบราว์เซอร์`;
+  const homeDescription = `ศูนย์รวมเครื่องมือออนไลน์ฟรีสำหรับคนไทย ${toolCount} เครื่องมือ ครบ ${categories.length} หมวดหมู่ จัดการรูปภาพ PDF คำนวณภาษี เงินกู้ BMI แปลงตัวเลขเป็นคำอ่านไทย และสร้าง QR PromptPay ประมวลผลในเครื่อง 100% ปลอดภัย ไม่เก็บข้อมูล`;
   const homeBody = `
     <main style="max-width:1100px;margin:0 auto;padding:32px 16px;font-family:sans-serif">
-      <h1>ThaiTools – ศูนย์รวมเครื่องมือออนไลน์ฟรีภาษาไทย</h1>
-      <p>ประมวลผลในเครื่อง 100% ปลอดภัย ไม่เก็บข้อมูล รองรับการจัดการรูปภาพ เอกสาร PDF ข้อความ การเงิน และนักพัฒนา</p>
+      <h1>ThaiTools – ศูนย์รวม ${toolCount} เครื่องมือออนไลน์ฟรีภาษาไทย</h1>
+      <p>ประมวลผลในเครื่อง 100% ปลอดภัย ไม่เก็บข้อมูล ครอบคลุม ${categories.length} หมวดหมู่</p>
       <ul>
         ${tools.map((t) => `<li><a href="/tools/${t.slug}">${escapeHtml(t.title)}</a> — ${escapeHtml(t.description)}</li>`).join('')}
       </ul>
@@ -93,10 +105,10 @@ function main() {
   writeRouteHtml(
     '/',
     buildPageHtml(templateHtml, {
-      title: 'ThaiTools – ศูนย์รวมเครื่องมือออนไลน์ฟรีภาษาไทย 100% ในเบราว์เซอร์',
-      description:
-        'ศูนย์รวมเครื่องมือออนไลน์ฟรีสำหรับคนไทย จัดการรูปภาพ PDF คำนวณภาษี เงินกู้ BMI แปลงตัวเลขเป็นคำอ่านไทย และสร้าง QR PromptPay ประมวลผลในเครื่อง 100% ปลอดภัย ไม่เก็บข้อมูล',
+      title: homeTitle,
+      description: homeDescription,
       canonical: `${siteUrl}/`,
+      siteUrl,
       jsonLdList: [
         {
           '@context': 'https://schema.org',
@@ -104,6 +116,15 @@ function main() {
           name: 'ThaiTools',
           url: siteUrl,
           inLanguage: 'th',
+          description: homeDescription,
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'ThaiTools',
+          url: siteUrl,
+          logo: `${siteUrl}/logo-mark.png`,
+          email: 'zeetosit@gmail.com',
         },
       ],
       bodyHtml: homeBody,
@@ -115,10 +136,12 @@ function main() {
   for (const cat of categories) {
     const catTools = tools.filter((t) => t.category === cat.id);
     const canonical = `${siteUrl}/category/${cat.id}`;
+    const catTitle = `เครื่องมือหมวด${cat.name} (${catTools.length} เครื่องมือ) ออนไลน์ฟรี | ThaiTools`;
+    const catDescription = `รวม ${catTools.length} เครื่องมือหมวด${cat.name} (${cat.nameEn}): ${cat.description}`;
     const bodyHtml = `
       <main style="max-width:1100px;margin:0 auto;padding:32px 16px;font-family:sans-serif">
         <nav><a href="/">หน้าหลัก</a> / ${escapeHtml(cat.name)}</nav>
-        <h1>เครื่องมือหมวด${escapeHtml(cat.name)} (${escapeHtml(cat.nameEn)})</h1>
+        <h1>เครื่องมือหมวด${escapeHtml(cat.name)} (${catTools.length} เครื่องมือ)</h1>
         <p>${escapeHtml(cat.description)}</p>
         <ul>
           ${catTools.map((t) => `<li><a href="/tools/${t.slug}">${escapeHtml(t.title)}</a> — ${escapeHtml(t.description)}</li>`).join('')}
@@ -128,15 +151,16 @@ function main() {
     writeRouteHtml(
       `/category/${cat.id}`,
       buildPageHtml(templateHtml, {
-        title: `เครื่องมือหมวด${cat.name} (${cat.nameEn}) ออนไลน์ฟรี | ThaiTools`,
-        description: cat.description,
+        title: catTitle,
+        description: catDescription,
         canonical,
+        siteUrl,
         jsonLdList: [
           {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
             name: `เครื่องมือหมวด${cat.name}`,
-            description: cat.description,
+            description: catDescription,
             url: canonical,
             inLanguage: 'th',
           },
@@ -222,6 +246,7 @@ function main() {
         title: `${tool.title} ออนไลน์ฟรี | ThaiTools`,
         description: tool.description,
         canonical,
+        siteUrl,
         jsonLdList,
         bodyHtml,
       }),
@@ -234,7 +259,7 @@ function main() {
     {
       path: '/about',
       title: 'เกี่ยวกับเรา | ThaiTools',
-      description: 'รู้จัก ThaiTools ศูนย์รวมเครื่องมือออนไลน์ฟรีภาษาไทย ประมวลผลในเบราว์เซอร์ 100%',
+      description: `รู้จัก ThaiTools ศูนย์รวม ${toolCount} เครื่องมือออนไลน์ฟรีภาษาไทย ประมวลผลในเบราว์เซอร์ 100%`,
     },
     {
       path: '/privacy',
@@ -261,6 +286,7 @@ function main() {
         title: p.title,
         description: p.description,
         canonical,
+        siteUrl,
         bodyHtml: `<main style="max-width:900px;margin:0 auto;padding:32px 16px"><h1>${escapeHtml(p.title)}</h1><p>${escapeHtml(p.description)}</p><p><a href="/">กลับสู่หน้าหลัก</a></p></main>`,
       }),
     );
@@ -274,6 +300,7 @@ function main() {
       title: 'ไม่พบหน้าที่ต้องการ (404) | ThaiTools',
       description: 'ไม่พบหน้าเว็บที่คุณกำลังค้นหา',
       canonical: `${siteUrl}/404`,
+      siteUrl,
       bodyHtml: `<main style="max-width:720px;margin:0 auto;padding:48px 16px;text-align:center"><h1>ไม่พบหน้าที่ต้องการ (404)</h1><p><a href="/">กลับสู่หน้าหลัก ThaiTools</a></p></main>`,
     }),
     'utf8',
@@ -304,7 +331,7 @@ Sitemap: ${siteUrl}/sitemap.xml
   fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), robotsTxt, 'utf8');
 
   console.log(
-    `✅ สร้างไฟล์ Prerender HTML (${sitemapUrls.length} หน้า + 404.html), sitemap.xml และ robots.txt เรียบร้อยแล้ว`,
+    `✅ สร้างไฟล์ Prerender HTML (${sitemapUrls.length} หน้า + 404.html), sitemap.xml และ robots.txt เรียบร้อยแล้ว (${toolCount} เครื่องมือ, ${categories.length} หมวด)`,
   );
 }
 

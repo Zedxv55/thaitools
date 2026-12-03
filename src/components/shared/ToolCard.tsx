@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Pin } from 'lucide-react';
 import type { ToolMeta } from '../../types/tool';
 import { getCategoryById } from '../../data/categories';
+import { isToolNew } from '../../data/stats';
 import { ToolIcon } from './ToolIcon';
 
 interface ToolCardProps {
@@ -12,6 +13,7 @@ interface ToolCardProps {
 
 export function ToolCard({ tool, isFavorite = false, onToggleFavorite }: ToolCardProps) {
   const category = getCategoryById(tool.category);
+  const showNewBadge = isToolNew(tool.addedAt);
 
   return (
     <article className="group relative flex flex-col justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 transition-colors hover:border-teal-500/70 dark:hover:border-teal-500/60">
@@ -26,6 +28,11 @@ export function ToolCard({ tool, isFavorite = false, onToggleFavorite }: ToolCar
                 <span className={category?.accentClass}>{category?.name}</span>
                 <span aria-hidden="true">·</span>
                 <span className="truncate">{tool.titleEn}</span>
+                {showNewBadge && (
+                  <span className="ml-1 inline-flex shrink-0 items-center rounded-md bg-emerald-100 dark:bg-emerald-950/70 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                    ใหม่
+                  </span>
+                )}
               </div>
               <h3 className="mt-0.5 text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug">
                 <Link
