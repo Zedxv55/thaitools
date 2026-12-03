@@ -1,21 +1,35 @@
-import { lazy, Suspense, useEffect, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import type { SeoGuide } from '../types/tool';
 import { getCategoryById } from '../data/categories';
 import { getToolBySlug } from '../data/toolsRegistry';
+import { loadToolGuide } from '../data/guides';
 import { SITE_CONFIG } from '../config/site';
 import { SeoHead } from '../components/seo/SeoHead';
+import { ToolGuideContext } from '../components/shared/ToolGuideContext';
 import { recordRecentSlug } from '../utils/storage';
 import NotFoundPage from './NotFoundPage';
 
 export default function ToolPage() {
   const { slug } = useParams<{ slug: string }>();
   const tool = slug ? getToolBySlug(slug) : undefined;
+  const [guideState, setGuideState] = useState<{ slug: string; guide: SeoGuide | null } | null>(null);
 
   useEffect(() => {
-    if (tool) {
-      recordRecentSlug(tool.slug);
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
+    if (!tool) return;
+    let active = true;
+    recordRecentSlug(tool.slug);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    void loadToolGuide(tool.slug).then((loaded) => {
+      if (active) {
+        setGuideState({ slug: tool.slug, guide: loaded });
+      }
+    });
+
+    return () => {
+      active = false;
+    };
   }, [tool]);
 
   const LazyToolComponent = useMemo(() => {
@@ -27,10 +41,11 @@ export default function ToolPage() {
     return <NotFoundPage />;
   }
 
+  const activeGuide = guideState?.slug === tool.slug ? guideState.guide : null;
   const category = getCategoryById(tool.category);
   const toolUrl = `${SITE_CONFIG.siteUrl}/tools/${tool.slug}`;
 
-  const jsonLd = [
+  const jsonLd: Record<string, unknown>[] = [
     {
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
@@ -47,18 +62,22 @@ export default function ToolPage() {
         priceCurrency: 'THB',
       },
     },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: tool.seoGuide.faq.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: f.a,
-        },
-      })),
-    },
+    ...(activeGuide?.faq.length
+      ? [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: activeGuide.faq.map((f) => ({
+              '@type': 'Question',
+              name: f.q,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: f.a,
+              },
+            })),
+          },
+        ]
+      : []),
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
@@ -90,7 +109,7 @@ export default function ToolPage() {
   ];
 
   return (
-    <>
+    <ToolGuideContext.Provider value={{ slug: tool.slug, guide: activeGuide }}>
       <SeoHead
         title={`${tool.title} ออนไลน์ฟรี`}
         description={tool.description}
@@ -110,6 +129,6 @@ export default function ToolPage() {
       >
         <LazyToolComponent />
       </Suspense>
-    </>
+    </ToolGuideContext.Provider>
   );
 }

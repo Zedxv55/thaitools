@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
-import { transformSync } from 'esbuild';
-
-const ROOT = process.cwd();
-const REGISTRY_PATH = path.join(ROOT, 'src/data/toolsRegistry.ts');
-const CATEGORIES_PATH = path.join(ROOT, 'src/data/categories.ts');
+import {
+  GUIDES_DIR,
+  REGISTRY_PATH,
+  ROOT,
+  loadCategories,
+  loadToolGuideFile,
+  loadToolsRegistry,
+} from './lib/registryLoader.mjs';
 
 function countThaiAndEnglishWords(text) {
   if (!text) return 0;
@@ -20,32 +22,11 @@ function countThaiAndEnglishWords(text) {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
-function loadCategories() {
-  const raw = fs.readFileSync(CATEGORIES_PATH, 'utf8');
-  const transformed = transformSync(raw, { loader: 'ts', format: 'cjs' }).code;
-  const mod = { exports: {} };
-  vm.runInNewContext(transformed, { module: mod, exports: mod.exports });
-  return mod.exports.CATEGORIES || [];
-}
-
-function loadRegistryWithImportPaths() {
-  const raw = fs.readFileSync(REGISTRY_PATH, 'utf8');
-  // Replace dynamic import paths with string markers so Node can evaluate metadata safely
-  const sanitized = raw.replace(
-    /component:\s*\(\)\s*=>\s*import\(\s*['"]([^'"]+)['"]\s*\)/g,
-    'component: "$1"',
-  );
-  const transformed = transformSync(sanitized, { loader: 'ts', format: 'cjs' }).code;
-  const mod = { exports: {} };
-  vm.runInNewContext(transformed, { module: mod, exports: mod.exports });
-  return mod.exports.TOOLS_REGISTRY || [];
-}
-
 function main() {
   const errors = [];
   const categories = loadCategories();
   const validCategoryIds = new Set(categories.map((c) => c.id));
-  const tools = loadRegistryWithImportPaths();
+  const tools = loadToolsRegistry();
 
   if (!Array.isArray(tools) || tools.length === 0) {
     console.error('❌ TOOLS_REGISTRY ว่างเปล่าหรือไม่สามารถโหลดได้');
@@ -60,11 +41,15 @@ function main() {
   for (const tool of tools) {
     const label = tool.slug || tool.id || '(unknown)';
 
-    // Required fields
-    for (const field of ['id', 'slug', 'title', 'titleEn', 'description', 'category', 'icon', 'seoGuide', 'relatedSlugs', 'component']) {
+    // Required metadata fields
+    for (const field of ['id', 'slug', 'title', 'titleEn', 'description', 'category', 'icon', 'relatedSlugs', 'component']) {
       if (!tool[field]) {
         errors.push(`[${label}] ขาดฟิลด์จำเป็น: ${field}`);
       }
+    }
+
+    if ('seoGuide' in tool) {
+      errors.push(`[${label}] ห้ามใส่ seoGuide ใน toolsRegistry.ts ให้แยกเก็บไว้ใน src/data/guides/${label}.ts`);
     }
 
     if (!Array.isArray(tool.keywords) || tool.keywords.length < 2) {
@@ -85,14 +70,17 @@ function main() {
     }
     seenSlugs.add(tool.slug);
 
-    // Category check
+    // Category check against src/data/categories.ts
     if (!validCategoryIds.has(tool.category)) {
       errors.push(`[${label}] category "${tool.category}" ไม่มีอยู่ใน src/data/categories.ts`);
     }
 
-    // seoGuide validation
-    if (tool.seoGuide) {
-      const { intro = '', steps = [], faq = [], tips = [] } = tool.seoGuide;
+    // Separate guide file validation (src/data/guides/<slug>.ts)
+    const guide = loadToolGuideFile(tool.slug);
+    if (!guide) {
+      errors.push(`[${label}] ไม่พบไฟล์คู่มือ src/data/guides/${tool.slug}.ts หรือไม่มี export default`);
+    } else {
+      const { intro = '', steps = [], faq = [], tips = [] } = guide;
 
       if (seenIntros.has(intro.trim())) {
         errors.push(`[${label}] seoGuide.intro ซ้ำกับเครื่องมืออื่น (ห้ามก๊อปปี้เนื้อหาซ้ำ)`);
@@ -161,6 +149,17 @@ function main() {
     }
   }
 
+  // Check for orphan guide files
+  if (fs.existsSync(GUIDES_DIR)) {
+    const files = fs.readdirSync(GUIDES_DIR).filter((f) => f.endsWith('.ts') && f !== 'index.ts');
+    for (const file of files) {
+      const slug = file.replace(/\.ts$/, '');
+      if (!allSlugs.has(slug)) {
+        errors.push(`[guides/${file}] พบไฟล์คู่มือที่ไม่ได้ลงทะเบียนใน toolsRegistry.ts`);
+      }
+    }
+  }
+
   if (errors.length > 0) {
     console.error(`\n❌ Registry Validation ล้มเหลว (${errors.length} ข้อผิดพลาด):`);
     for (const err of errors) {
@@ -169,7 +168,7 @@ function main() {
     process.exit(1);
   }
 
-  console.log(`✅ ตรวจสอบ Registry ผ่านสมบูรณ์ (${tools.length} เครื่องมือ, ${categories.length} หมวดหมู่)`);
+  console.log(`✅ ตรวจสอบ Registry และ Guides ผ่านสมบูรณ์ (${tools.length} เครื่องมือ, ${categories.length} หมวดหมู่)`);
 }
 
 main();

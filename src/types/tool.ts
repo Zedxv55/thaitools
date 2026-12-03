@@ -1,6 +1,8 @@
 import type { ComponentType } from 'react';
 import type { CategoryId } from '../data/categories';
 
+export type { CategoryId };
+
 export interface FaqItem {
   q: string;
   a: string;
@@ -22,7 +24,6 @@ export interface ToolMeta {
   keywords: string[];
   category: CategoryId;
   icon: string;
-  seoGuide: SeoGuide;
   relatedSlugs: string[];
   component: () => Promise<{ default: ComponentType }>;
 }

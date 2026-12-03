@@ -1,15 +1,4 @@
-export type CategoryId = 'image' | 'pdf' | 'text' | 'calculator' | 'general';
-
-export interface CategoryMeta {
-  id: CategoryId;
-  name: string;
-  nameEn: string;
-  description: string;
-  icon: string;
-  accentClass: string;
-}
-
-export const CATEGORIES: readonly CategoryMeta[] = [
+export const CATEGORIES = [
   {
     id: 'image',
     name: 'รูปภาพ',
@@ -51,6 +40,9 @@ export const CATEGORIES: readonly CategoryMeta[] = [
     accentClass: 'text-emerald-700 dark:text-emerald-400',
   },
 ] as const;
+
+export type CategoryMeta = (typeof CATEGORIES)[number];
+export type CategoryId = CategoryMeta['id'];
 
 export function getCategoryById(id: string): CategoryMeta | undefined {
   return CATEGORIES.find((c) => c.id === id);

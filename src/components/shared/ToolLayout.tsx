@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ChevronDown, ChevronRight, Lightbulb, Pin } from 'lucide-react';
-import type { ToolMeta } from '../../types/tool';
+import type { SeoGuide, ToolMeta } from '../../types/tool';
 import { getCategoryById } from '../../data/categories';
 import { getToolBySlug, getToolsByCategory } from '../../data/toolsRegistry';
+import { loadToolGuide } from '../../data/guides';
 import { getFavoriteSlugs, toggleFavoriteSlug } from '../../utils/storage';
 import { AdSlot } from '../ads/AdSlot';
 import { LocalProcessingBadge } from './LocalProcessingBadge';
+import { useProvidedToolGuide } from './ToolGuideContext';
 import { ToolIcon } from './ToolIcon';
 
 interface ToolLayoutProps {
@@ -19,6 +21,22 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [favorites, setFavorites] = useState<string[]>(() => getFavoriteSlugs());
   const isFav = favorites.includes(tool.slug);
+
+  const { provided, guide: providedGuide } = useProvidedToolGuide(tool.slug);
+  const [fallbackGuide, setFallbackGuide] = useState<SeoGuide | null>(null);
+
+  useEffect(() => {
+    if (provided) return;
+    let active = true;
+    void loadToolGuide(tool.slug).then((loaded) => {
+      if (active) setFallbackGuide(loaded);
+    });
+    return () => {
+      active = false;
+    };
+  }, [provided, tool.slug]);
+
+  const seoGuide = provided ? providedGuide : fallbackGuide;
 
   const handleToggleFav = () => {
     setFavorites(toggleFavoriteSlug(tool.slug));
@@ -136,88 +154,97 @@ export function ToolLayout({ tool, children }: ToolLayoutProps) {
       {/* Bottom AdSlot */}
       <AdSlot position="bottom" />
 
-      {/* SEO & User Value Content Section */}
+      {/* SEO & User Value Content Section (loaded lazily per tool) */}
       <div className="mt-10 space-y-10 border-t border-slate-200 dark:border-slate-800 pt-10">
-        {/* Intro + Steps */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              เกี่ยวกับเครื่องมือ{tool.title}
-            </h2>
-            <p className="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
-              {tool.seoGuide.intro}
-            </p>
-          </section>
+        {seoGuide ? (
+          <>
+            {/* Intro + Steps */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <section className="space-y-3">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                  เกี่ยวกับเครื่องมือ{tool.title}
+                </h2>
+                <p className="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
+                  {seoGuide.intro}
+                </p>
+              </section>
 
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">วิธีใช้งาน</h2>
-            <ol className="space-y-2.5">
-              {tool.seoGuide.steps.map((step, i) => (
-                <li
-                  key={i}
-                  className="flex items-start gap-3 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed"
-                >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-teal-600/10 text-xs font-bold text-teal-700 dark:text-teal-400 tabular-nums mt-0.5">
-                    {i + 1}
-                  </span>
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        </div>
-
-        {/* Tips */}
-        {tool.seoGuide.tips.length > 0 && (
-          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 p-5 sm:p-6">
-            <div className="flex items-center gap-2 mb-3">
-              <Lightbulb className="h-5 w-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">เคล็ดลับการใช้งาน</h2>
+              <section className="space-y-3">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white">วิธีใช้งาน</h2>
+                <ol className="space-y-2.5">
+                  {seoGuide.steps.map((step, i) => (
+                    <li
+                      key={i}
+                      className="flex items-start gap-3 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed"
+                    >
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-teal-600/10 text-xs font-bold text-teal-700 dark:text-teal-400 tabular-nums mt-0.5">
+                        {i + 1}
+                      </span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
             </div>
-            <ul className="space-y-2 text-sm sm:text-base text-slate-600 dark:text-slate-300 list-disc pl-5">
-              {tool.seoGuide.tips.map((tip, idx) => (
-                <li key={idx} className="leading-relaxed">
-                  {tip}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
 
-        {/* FAQ Accordion */}
-        <section aria-labelledby="faq-heading">
-          <h2 id="faq-heading" className="text-xl font-bold text-slate-900 dark:text-white mb-4">
-            คำถามที่พบบ่อย (FAQ)
-          </h2>
-          <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-            {tool.seoGuide.faq.map((item, idx) => {
-              const isOpen = openFaqIdx === idx;
-              return (
-                <div key={idx}>
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors focus-visible:outline-2 focus-visible:outline-teal-600"
-                  >
-                    <span>{item.q}</span>
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 pb-4 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
-                      {item.a}
-                    </div>
-                  )}
+            {/* Tips */}
+            {seoGuide.tips.length > 0 && (
+              <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 p-5 sm:p-6">
+                <div className="flex items-center gap-2 mb-3">
+                  <Lightbulb className="h-5 w-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">เคล็ดลับการใช้งาน</h2>
                 </div>
-              );
-            })}
+                <ul className="space-y-2 text-sm sm:text-base text-slate-600 dark:text-slate-300 list-disc pl-5">
+                  {seoGuide.tips.map((tip, idx) => (
+                    <li key={idx} className="leading-relaxed">
+                      {tip}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {/* FAQ Accordion */}
+            <section aria-labelledby="faq-heading">
+              <h2 id="faq-heading" className="text-xl font-bold text-slate-900 dark:text-white mb-4">
+                คำถามที่พบบ่อย (FAQ)
+              </h2>
+              <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                {seoGuide.faq.map((item, idx) => {
+                  const isOpen = openFaqIdx === idx;
+                  return (
+                    <div key={idx}>
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors focus-visible:outline-2 focus-visible:outline-teal-600"
+                      >
+                        <span>{item.q}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="px-5 pb-4 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
+                          {item.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          </>
+        ) : (
+          <div className="space-y-4" aria-hidden="true">
+            <div className="h-6 w-56 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
+            <div className="h-24 w-full rounded-xl bg-slate-100 dark:bg-slate-800/60 animate-pulse" />
           </div>
-        </section>
+        )}
 
         {/* Related Tools */}
         {relatedTools.length > 0 && (

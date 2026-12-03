@@ -1,12 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
-import { transformSync } from 'esbuild';
+import {
+  ROOT,
+  loadCategories,
+  loadToolGuideFile,
+  loadToolsRegistry,
+} from './lib/registryLoader.mjs';
 
-const ROOT = process.cwd();
 const DIST_DIR = path.join(ROOT, 'dist');
-const REGISTRY_PATH = path.join(ROOT, 'src/data/toolsRegistry.ts');
-const CATEGORIES_PATH = path.join(ROOT, 'src/data/categories.ts');
 
 function getSiteUrl() {
   let url = process.env.VITE_SITE_URL || '';
@@ -16,26 +17,6 @@ function getSiteUrl() {
     if (match) url = match[1];
   }
   return (url || 'https://thaitools.example.com').replace(/\/+$/, '');
-}
-
-function loadCategories() {
-  const raw = fs.readFileSync(CATEGORIES_PATH, 'utf8');
-  const transformed = transformSync(raw, { loader: 'ts', format: 'cjs' }).code;
-  const mod = { exports: {} };
-  vm.runInNewContext(transformed, { module: mod, exports: mod.exports });
-  return mod.exports.CATEGORIES || [];
-}
-
-function loadTools() {
-  const raw = fs.readFileSync(REGISTRY_PATH, 'utf8');
-  const sanitized = raw.replace(
-    /component:\s*\(\)\s*=>\s*import\(\s*['"]([^'"]+)['"]\s*\)/g,
-    'component: "$1"',
-  );
-  const transformed = transformSync(sanitized, { loader: 'ts', format: 'cjs' }).code;
-  const mod = { exports: {} };
-  vm.runInNewContext(transformed, { module: mod, exports: mod.exports });
-  return mod.exports.TOOLS_REGISTRY || [];
 }
 
 function escapeHtml(str) {
@@ -70,7 +51,6 @@ function buildPageHtml(templateHtml, { title, description, canonical, jsonLdList
   const headInject = `<link rel="canonical" href="${escapeHtml(canonical)}" />\n    <meta property="og:url" content="${escapeHtml(canonical)}" />\n    ${ldScripts}`;
   html = html.replace('</head>', `    ${headInject}\n  </head>`);
 
-  // Inject static semantic HTML inside #root for crawler readability before JS hydrates
   html = html.replace('<div id="root"></div>', `<div id="root">${bodyHtml}</div>`);
   return html;
 }
@@ -89,9 +69,13 @@ function main() {
   }
 
   const siteUrl = getSiteUrl();
+  if (siteUrl === 'https://thaitools.example.com') {
+    console.warn('⚠️  VITE_SITE_URL ยังเป็นค่าตัวอย่าง (thaitools.example.com) — โปรดตั้งค่า VITE_SITE_URL ก่อน deploy จริงเพื่อให้ canonical และ sitemap ถูกต้อง');
+  }
+
   const templateHtml = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
   const categories = loadCategories();
-  const tools = loadTools();
+  const tools = loadToolsRegistry();
   const today = new Date().toISOString().slice(0, 10);
 
   const sitemapUrls = [];
@@ -163,9 +147,10 @@ function main() {
     sitemapUrls.push({ loc: canonical, priority: '0.8', changefreq: 'weekly' });
   }
 
-  // 3. Tool Pages
+  // 3. Tool Pages (reading each guide from src/data/guides/<slug>.ts)
   for (const tool of tools) {
     const cat = categories.find((c) => c.id === tool.category);
+    const guide = loadToolGuideFile(tool.slug);
     const canonical = `${siteUrl}/tools/${tool.slug}`;
     const jsonLdList = [
       {
@@ -180,15 +165,19 @@ function main() {
         url: canonical,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'THB' },
       },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: tool.seoGuide.faq.map((f) => ({
-          '@type': 'Question',
-          name: f.q,
-          acceptedAnswer: { '@type': 'Answer', text: f.a },
-        })),
-      },
+      ...(guide?.faq?.length
+        ? [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: guide.faq.map((f) => ({
+                '@type': 'Question',
+                name: f.q,
+                acceptedAnswer: { '@type': 'Answer', text: f.a },
+              })),
+            },
+          ]
+        : []),
       {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
@@ -208,18 +197,22 @@ function main() {
         <h1>${escapeHtml(tool.title)}</h1>
         <p>${escapeHtml(tool.description)}</p>
         <p><strong>ประมวลผลในเครื่อง 100% ปลอดภัย ไม่เก็บข้อมูล</strong></p>
-        <section>
+        ${
+          guide
+            ? `<section>
           <h2>เกี่ยวกับเครื่องมือ</h2>
-          <p>${escapeHtml(tool.seoGuide.intro)}</p>
+          <p>${escapeHtml(guide.intro)}</p>
         </section>
         <section>
           <h2>วิธีใช้งาน</h2>
-          <ol>${tool.seoGuide.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
+          <ol>${guide.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
         </section>
         <section>
           <h2>คำถามที่พบบ่อย (FAQ)</h2>
-          ${tool.seoGuide.faq.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('')}
-        </section>
+          ${guide.faq.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('')}
+        </section>`
+            : ''
+        }
       </main>
     `;
 
