@@ -22,15 +22,34 @@ function countThaiAndEnglishWords(text) {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
+function loadAvailableToolIcons() {
+  const iconFile = path.join(ROOT, 'src/components/shared/ToolIcon.tsx');
+  const raw = fs.readFileSync(iconFile, 'utf8');
+  const match = raw.match(/export const ICON_MAP\s*=\s*\{([\s\S]*?)\}\s*as\s*const/);
+  if (!match) return new Set();
+  const names = match[1]
+    .split(',')
+    .map((s) => s.trim().split(':')[0].trim())
+    .filter(Boolean);
+  return new Set(names);
+}
+
 function main() {
   const errors = [];
   const categories = loadCategories();
   const validCategoryIds = new Set(categories.map((c) => c.id));
+  const validIcons = loadAvailableToolIcons();
   const tools = loadToolsRegistry();
 
   if (!Array.isArray(tools) || tools.length === 0) {
     console.error('❌ TOOLS_REGISTRY ว่างเปล่าหรือไม่สามารถโหลดได้');
     process.exit(1);
+  }
+
+  for (const cat of categories) {
+    if (validIcons.size > 0 && !validIcons.has(cat.icon)) {
+      errors.push(`[category:${cat.id}] ไอคอน "${cat.icon}" ไม่มีอยู่ใน ToolIcon.tsx ICON_MAP`);
+    }
   }
 
   const seenIds = new Set();
@@ -54,6 +73,10 @@ function main() {
 
     if (!Array.isArray(tool.keywords) || tool.keywords.length < 2) {
       errors.push(`[${label}] keywords ต้องมีอย่างน้อย 2 คำค้นหา`);
+    }
+
+    if (validIcons.size > 0 && tool.icon && !validIcons.has(tool.icon)) {
+      errors.push(`[${label}] ไอคอน "${tool.icon}" ไม่มีอยู่ใน ToolIcon.tsx ICON_MAP`);
     }
 
     // Kebab-case & uniqueness

@@ -39,6 +39,12 @@ export default defineConfig(() => {
               if (id.includes('pdfjs-dist')) return 'vendor-pdfjs';
               if (id.includes('qrcode')) return 'vendor-qrcode';
               if (id.includes('jszip')) return 'vendor-zip';
+              if (id.includes('heic2any')) return 'vendor-heic';
+              if (id.includes('exifr')) return 'vendor-exif';
+              if (id.includes('marked') || id.includes('dompurify')) return 'vendor-markdown';
+              if (id.includes('js-yaml')) return 'vendor-yaml';
+              if (id.includes('jsqr') || id.includes('jsbarcode')) return 'vendor-barcode';
+              if (id.includes('gifenc') || id.includes('omggif')) return 'vendor-gif';
               if (id.includes('/diff/')) return 'vendor-diff';
               if (
                 id.includes('react-dom') ||

@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Menu, Moon, Sun, X } from 'lucide-react';
+import { CATEGORIES } from '../../data/categories';
 import { useTheme } from './ThemeProvider';
 
-const NAV_LINKS = [
+const DESKTOP_NAV_LINKS = [
   { to: '/', label: 'หน้าหลัก' },
   { to: '/category/image', label: 'รูปภาพ' },
   { to: '/category/pdf', label: 'PDF' },
-  { to: '/category/text', label: 'ข้อความ' },
-  { to: '/category/calculator', label: 'คำนวณ' },
+  { to: '/category/finance', label: 'การเงิน' },
+  { to: '/category/life', label: 'ชีวิต/สุขภาพ' },
+  { to: '/category/dev', label: 'นักพัฒนา' },
+  { to: '/category/education', label: 'การศึกษา' },
 ] as const;
 
 export function Header() {
@@ -17,7 +20,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8 h-14">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8 h-14">
         {/* Zone 1: Single-line Brand Wordmark */}
         <Link
           to="/"
@@ -27,8 +30,8 @@ export function Header() {
         </Link>
 
         {/* Zone 2: Clean Single-line Nav Links */}
-        <nav aria-label="เมนูหลัก" className="hidden md:flex items-center gap-6 text-sm font-medium">
-          {NAV_LINKS.map((item) => (
+        <nav aria-label="เมนูหลัก" className="hidden lg:flex items-center gap-5 text-sm font-medium">
+          {DESKTOP_NAV_LINKS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -46,7 +49,7 @@ export function Header() {
           ))}
         </nav>
 
-        {/* Zone 3: Single Primary Utility Action (Theme Toggle) + Mobile Drawer Trigger */}
+        {/* Zone 3: Theme Toggle + Mobile Drawer Trigger */}
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
@@ -73,7 +76,7 @@ export function Header() {
             onClick={() => setMobileOpen((o) => !o)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'ปิดเมนูนำทาง' : 'เปิดเมนูนำทาง'}
-            className="md:hidden inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 p-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-teal-600"
+            className="lg:hidden inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 p-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-teal-600"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -83,38 +86,38 @@ export function Header() {
       {mobileOpen && (
         <nav
           aria-label="เมนูบนมือถือ"
-          className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-3 flex flex-wrap gap-2"
+          className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-3 flex flex-wrap gap-2"
         >
-          {NAV_LINKS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              onClick={() => setMobileOpen(false)}
-              className={({ isActive }) =>
-                `rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap ${
-                  isActive
-                    ? 'bg-teal-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200'
-                }`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
           <NavLink
-            to="/category/general"
+            to="/"
+            end
             onClick={() => setMobileOpen(false)}
             className={({ isActive }) =>
-              `rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap ${
+              `rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${
                 isActive
                   ? 'bg-teal-600 text-white'
                   : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200'
               }`
             }
           >
-            ทั่วไปและนักพัฒนา
+            หน้าหลัก
           </NavLink>
+          {CATEGORIES.map((cat) => (
+            <NavLink
+              key={cat.id}
+              to={`/category/${cat.id}`}
+              onClick={() => setMobileOpen(false)}
+              className={({ isActive }) =>
+                `rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${
+                  isActive
+                    ? 'bg-teal-600 text-white'
+                    : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200'
+                }`
+              }
+            >
+              {cat.name}
+            </NavLink>
+          ))}
         </nav>
       )}
     </header>
