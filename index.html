@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ThaiTools – ศูนย์รวมเครื่องมือออนไลน์ฟรีภาษาไทย 100% ในเบราว์เซอร์</title>
+    <meta
+      name="description"
+      content="ศูนย์รวมเครื่องมือออนไลน์ฟรีสำหรับคนไทย จัดการรูปภาพ PDF คำนวณภาษี เงินกู้ BMI แปลงตัวเลขเป็นคำอ่านไทย และสร้าง QR PromptPay ประมวลผลในเครื่อง 100% ปลอดภัย ไม่เก็บข้อมูล"
+    />
+    <meta property="og:title" content="ThaiTools – ศูนย์รวมเครื่องมือออนไลน์ฟรีภาษาไทย" />
+    <meta
+      property="og:description"
+      content="รวมเครื่องมือจัดการภาพ PDF ข้อความ การเงิน และนักพัฒนา ฟรี 100% ประมวลผลในเบราว์เซอร์ของคุณเอง ไม่ส่งไฟล์ออกนอกเครื่อง"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="th_TH" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('thaitools_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || ((!saved || saved === 'system') && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-teal-500/20 selection:text-teal-700 dark:selection:text-teal-300">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

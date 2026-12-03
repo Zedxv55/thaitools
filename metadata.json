@@ -1,0 +1,6 @@
+{
+  "name": "ThaiTools — ศูนย์รวมเครื่องมือออนไลน์ฟรีภาษาไทย",
+  "description": "ศูนย์รวมเครื่องมือออนไลน์ฟรี 20+ รายการสำหรับคนไทย แปลงภาพ บีบอัดภาพ จัดการ PDF คำนวณ VAT เงินกู้ BMI/TDEE แปลงตัวเลขเป็นคำอ่านไทย QR Code PromptPay ประมวลผลในเบราว์เซอร์ 100% ปลอดภัย ไม่เก็บข้อมูล",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
