@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, LayoutGrid, Menu, Moon, Sun, X } from 'lucide-react';
+import { ChevronDown, LayoutGrid, Menu, X } from 'lucide-react';
 import { CATEGORIES } from '../../data/categories';
 import { CATEGORY_TOOL_COUNTS, TOOL_COUNT } from '../../data/stats';
-import { useTheme } from './ThemeProvider';
+import { ThemeSwitch } from './ThemeSwitch';
 import { ToolIcon } from '../shared/ToolIcon';
 
 export function Header() {
-  const { resolvedTheme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const megaContainerRef = useRef<HTMLDivElement | null>(null);
@@ -239,27 +238,9 @@ export function Header() {
           </NavLink>
         </nav>
 
-        {/* Zone 3: Theme Toggle + Mobile Drawer Trigger */}
+        {/* Zone 3: Pill Sun/Moon Theme Switch + Mobile Drawer Trigger */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={resolvedTheme === 'dark' ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด'}
-            title={resolvedTheme === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด'}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-teal-600"
-          >
-            {resolvedTheme === 'dark' ? (
-              <>
-                <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
-                <span className="hidden sm:inline">โหมดสว่าง</span>
-              </>
-            ) : (
-              <>
-                <Moon className="h-4 w-4 text-slate-600" aria-hidden="true" />
-                <span className="hidden sm:inline">โหมดมืด</span>
-              </>
-            )}
-          </button>
+          <ThemeSwitch testId="theme-switch" />
 
           <button
             type="button"
@@ -349,6 +330,12 @@ export function Header() {
                 </NavLink>
               ))}
             </div>
+          </div>
+          <div className="border-t border-slate-100 dark:border-slate-800 pt-2.5 flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              สลับโหมดสว่าง / มืด
+            </span>
+            <ThemeSwitch testId="mobile-theme-switch" />
           </div>
         </nav>
       )}

@@ -35,4 +35,12 @@
   - ✅ รอบ 12: เพิ่มเครื่องมือหมวด `voice` ส่วนที่เหลือ (7 ตัว: ตัด/เร่งสปีด/รวม WAV, TTS, Voice Dictation, Binaural Beats, ทดสอบไมค์ dBFS) และหมวด `international` ครบ 12 ตัว รวมเป็น 208 เครื่องมือ
   - ✅ รอบ 13: เพิ่มหมวด `travel` ครบ 12 ตัว (`thai-holidays-long-weekend-2026`, `trip-packing-checklist`, `travel-budget-group-splitter`, `airline-baggage-checker`, `ev-charging-trip-estimator`, `highway-driving-time-estimator`, `sunrise-sunset-golden-hour`, `vat-refund-tourist-calculator`, `thai-province-lookup`, `flight-jetlag-planner`, `camping-gear-weight-planner`, `hotel-stay-tax-invoice-split`) และเครื่องมือเสริมคุณภาพอีก 6 ตัว (`qr-receipt-card-maker`, `thumbnail-split-compare`, `sound-note-freq-tuner`, `typing-speed-test-thai`, `room-paint-wallpaper-calculator`, `loan-refinance-comparator`) รวมเป็น **226 เครื่องมือ** ครบ **16 หมวดหมู่**
 
+---
 
+## งานปรับปรุงรอบล่าสุด (ตรวจโลโก้ & สวิตช์สลับโหมดวงกลม)
+- ⛔ **ขั้น 1 (ตรวจไฟล์โลโก้ — หยุดตามเงื่อนไข)**: ตรวจสอบขนาดและ SHA-256 ของไฟล์ใน `public/` พบว่ายังไม่ตรงกับค่าที่กำหนด (`public/logo.png` ยังเป็น 512×144 `7853df9ad7d8873b`, `public/logo-dark.png` เป็น 512×144 `926396c4c16e6dbc`, `public/logo-mark.png` เป็น 512×512 `e565d0927d3f14d8`, `public/favicon.ico` เป็น `1420058752a163a2`) จึง **หยุดขั้น 1** โดยไม่สร้าง `check-brand.mjs`/`brand.lock.json` และไม่แก้ไขไฟล์ภาพใด ๆ
+- ✅ **ขั้น 2 (สวิตช์สลับโหมดสว่าง/มืด พร้อมแอนิเมชันวงกลม)**:
+  - สร้าง `src/components/layout/ThemeSwitch.tsx` (`<button role="switch" aria-checked aria-label="โหมดสว่าง">`, ราง pill ~56×30px, พื้นที่แตะ 56×44px, ไอคอน Sun/Moon หมุน-เฟด + รายละเอียดเมฆ/ดาว) และใส่ทั้งใน Header และเมนูมือถือ
+  - อัปเกรด `src/components/layout/ThemeProvider.tsx`, `src/utils/themeTransition.ts`, `src/index.css` และ `index.html`: รองรับ `document.startViewTransition` + `flushSync` อนิเมต `clip-path: circle()` ขยายออกจากจุดกดเมื่อเปิดสว่าง และหดกลับเข้าจุดกดเมื่อปิดเป็นมืด (~620ms), ส่งจุดกึ่งกลาง Orb จาก `AssistantOrb.tsx`, อัปเดต `<meta name="theme-color">`, กันกดรัว และ fallback เป็น crossfade ≤150ms / สลับทันทีเมื่อ `prefers-reduced-motion`
+  - ผ่าน `npm run lint`, `npm test` (รวม `src/utils/themeTransition.test.ts`), `npm run build` และ Playwright (คลิก, รีโหลดค้างค่า, ปุ่ม Space, กดรัว 10 ครั้ง, Assistant Orb, `prefers-reduced-motion`, มือถือ 375px และหน้าเครื่องมือภาพ, 0 console errors)
+  - ⚠️ **ส่วนที่ต้องทดสอบเพิ่มเติมบนอุปกรณ์จริง**: ตรวจสอบความลื่นไหลของ View Transitions 60fps บนเบราว์เซอร์ iOS Safari / Android Chrome จริง และตรวจไฟล์โลโก้ใหม่เมื่ออัปโหลดเข้า `public/` แล้ว

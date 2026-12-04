@@ -318,9 +318,15 @@ export default function AssistantOrb() {
         case 'recents':
           setActivePanel('recents');
           break;
-        case 'theme':
-          toggleTheme();
+        case 'theme': {
+          const orbRect = orbRef.current?.getBoundingClientRect();
+          toggleTheme(
+            orbRect
+              ? { x: orbRect.left + orbRect.width / 2, y: orbRect.top + orbRect.height / 2 }
+              : undefined,
+          );
           break;
+        }
         case 'top':
           scrollToTop();
           break;
