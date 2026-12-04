@@ -539,7 +539,7 @@ export default function AssistantOrb() {
           aria-label="แผงคำสั่งผู้ช่วย ThaiTools"
           className={`fixed right-3 left-3 sm:left-auto sm:right-5 sm:w-[26rem] z-50 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden ${
             consentVisible
-              ? 'bottom-[calc(15.5rem+env(safe-area-inset-bottom,0px))]'
+              ? 'bottom-[calc(19.75rem+env(safe-area-inset-bottom,0px))] sm:bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))]'
               : 'bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))]'
           }`}
         >
@@ -885,7 +885,7 @@ export default function AssistantOrb() {
       <div
         className={`fixed right-4 sm:right-5 z-50 transition-all ${
           consentVisible
-            ? 'bottom-[calc(12.25rem+env(safe-area-inset-bottom,0px))] sm:bottom-[calc(11.25rem+env(safe-area-inset-bottom,0px))]'
+            ? 'bottom-[calc(15.5rem+env(safe-area-inset-bottom,0px))] sm:bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))]'
             : 'bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))]'
         }`}
       >

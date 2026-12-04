@@ -2368,7 +2368,7 @@ export const TOOLS_REGISTRY: readonly ToolMeta[] = [
     category: "voice",
     icon: "Speech",
     addedAt: "2026-12-03",
-    relatedSlugs: ["voice-to-text-thai", "thai-speech-cleanup", "thai-number-to-words", "ambient-noise-generator"],
+    relatedSlugs: ["voice-to-text-thai", "thai-word-splitter", "thai-number-to-words", "ambient-noise-generator"],
     component: () => import("../tools/voice/text-to-speech-thai/TextToSpeechThaiTool"),
   },
   {
@@ -2381,7 +2381,7 @@ export const TOOLS_REGISTRY: readonly ToolMeta[] = [
     category: "voice",
     icon: "Mic",
     addedAt: "2026-12-03",
-    relatedSlugs: ["thai-speech-cleanup", "text-to-speech-thai", "mic-volume-tester", "voice-recorder-wav"],
+    relatedSlugs: ["thai-word-splitter", "text-to-speech-thai", "mic-volume-tester", "voice-recorder-wav"],
     component: () => import("../tools/voice/voice-to-text-thai/VoiceToTextThaiTool"),
   },
   {
@@ -2524,7 +2524,7 @@ export const TOOLS_REGISTRY: readonly ToolMeta[] = [
     category: "international",
     icon: "PhoneCall",
     addedAt: "2026-12-03",
-    relatedSlugs: ["country-codes-lookup", "nato-phonetic-translator", "qr-code-vcard", "qr-code-wifi"],
+    relatedSlugs: ["country-codes-lookup", "nato-phonetic-translator", "qr-vcard-generator", "qr-wifi-generator"],
     component: () => import("../tools/international/international-dial-formatter/InternationalDialFormatterTool"),
   },
   {
@@ -2537,7 +2537,7 @@ export const TOOLS_REGISTRY: readonly ToolMeta[] = [
     category: "international",
     icon: "BookOpen",
     addedAt: "2026-12-03",
-    relatedSlugs: ["text-to-speech-thai", "nato-phonetic-translator", "thai-transliteration-helper", "flashcard-quiz-trainer"],
+    relatedSlugs: ["text-to-speech-thai", "nato-phonetic-translator", "thai-word-splitter", "study-flashcards"],
     component: () => import("../tools/international/ipa-pronunciation-reference/IpaPronunciationReferenceTool"),
   },
   {
@@ -2628,7 +2628,7 @@ export const TOOLS_REGISTRY: readonly ToolMeta[] = [
     category: "travel",
     icon: "Zap",
     addedAt: "2026-12-03",
-    relatedSlugs: ["highway-driving-time-estimator", "fuel-trip-cost-calculator", "electricity-bill-calculator", "thai-province-lookup"],
+    relatedSlugs: ["highway-driving-time-estimator", "fuel-trip-cost-calculator", "electricity-cost-calculator", "thai-province-lookup"],
     component: () => import("../tools/travel/ev-charging-trip-estimator/EvChargingTripEstimatorTool"),
   },
   {
@@ -2771,7 +2771,7 @@ export const TOOLS_REGISTRY: readonly ToolMeta[] = [
     category: "education",
     icon: "Keyboard",
     addedAt: "2026-12-03",
-    relatedSlugs: ["word-counter", "thai-keyboard-layout-fixer", "flashcard-quiz-trainer", "pomodoro-focus-timer"],
+    relatedSlugs: ["word-counter", "thai-keyboard-fixer", "study-flashcards", "pomodoro-focus-timer"],
     component: () => import("../tools/education/typing-speed-test-thai/TypingSpeedTestThaiTool"),
   },
   {
@@ -2784,7 +2784,7 @@ export const TOOLS_REGISTRY: readonly ToolMeta[] = [
     category: "life",
     icon: "Brush",
     addedAt: "2026-12-03",
-    relatedSlugs: ["tile-area-calculator", "air-btu-calculator", "electricity-bill-calculator", "unit-converter"],
+    relatedSlugs: ["tile-floor-calculator", "aircon-btu-calculator", "electricity-cost-calculator", "unit-converter"],
     component: () => import("../tools/life/room-paint-wallpaper-calculator/RoomPaintWallpaperCalculatorTool"),
   },
   {
@@ -2797,7 +2797,7 @@ export const TOOLS_REGISTRY: readonly ToolMeta[] = [
     category: "finance",
     icon: "Landmark",
     addedAt: "2026-12-03",
-    relatedSlugs: ["loan-calculator", "car-loan-calculator", "savings-compound-interest", "thai-civil-interest-calculator"],
+    relatedSlugs: ["loan-calculator", "car-loan-calculator", "compound-interest-calculator", "thai-civil-interest-calculator"],
     component: () => import("../tools/finance/loan-refinance-comparator/LoanRefinanceComparatorTool"),
   },
 ] as const;

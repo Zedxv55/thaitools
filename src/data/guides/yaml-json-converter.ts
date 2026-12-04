@@ -2,7 +2,7 @@ import type { SeoGuide } from '../../types/tool';
 
 const guide: SeoGuide = {
   intro:
-    'ไฟล์ตั้งค่าระบบสมัยใหม่ทั้ง Docker Compose, Kubernetes Manifest, GitHub Actions และ OpenAPI Specification ล้วนเขียนด้วยรูปแบบ YAML ในขณะที่ระบบ API และเว็บแอปพลิเคชันนิยมใช้ JSON เครื่องมือแปลง YAML ↔ JSON อัตโนมัติใช้ไลบรารีมาตรฐาน js-yaml ทำงานภายในเบราว์เซอร์ 100% เพื่อแปลงโครงสร้างข้อมูลไปมาทั้งสองทิศทางพร้อมแจ้งข้อผิดพลาดของย่อหน้า (Indentation) ทันที',
+    'ไฟล์ตั้งค่าระบบสมัยใหม่ทั้ง Docker Compose, Kubernetes Manifest, GitHub Actions และ OpenAPI Specification ล้วนเขียนด้วยรูปแบบ YAML ในขณะที่ระบบ API และเว็บแอปพลิเคชันนิยมใช้ JSON เครื่องมือแปลง YAML ↔ JSON อัตโนมัติใช้ไลบรารีมาตรฐาน js-yaml ทำงานภายในเบราว์เซอร์ 100% เพื่อแปลงโครงสร้างข้อมูลไปมาทั้งสองทิศทางพร้อมแจ้งข้อผิดพลาดของย่อหน้า (Indentation) ทันที ลดความปวดหัวจากการย่อหน้าผิดพลาดในไฟล์ตั้งค่า Docker Compose, Kubernetes หรือ GitHub Actions ด้วยตัวแปลงไปกลับที่ตรวจสอบโครงสร้างให้',
   steps: [
     'เลือกทิศทางการแปลงที่ต้องการ ได้แก่ YAML → JSON หรือ JSON → YAML',
     'วางโค้ด YAML หรือ JSON ที่ต้องการแปลงลงในช่องด้านซ้าย',

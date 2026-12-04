@@ -34,7 +34,7 @@ export function ConsentBanner() {
     <div
       role="dialog"
       aria-label="การตั้งค่าคุกกี้และความเป็นส่วนตัว"
-      className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-5 sm:bottom-5 z-50 sm:max-w-md rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xl"
+      className="fixed bottom-3 left-3 right-3 sm:left-5 sm:right-auto sm:bottom-5 z-50 sm:max-w-md rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-xl"
     >
       <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
         การคุ้มครองข้อมูลส่วนบุคคลและคุกกี้ (PDPA)

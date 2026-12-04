@@ -2,7 +2,7 @@ import type { SeoGuide } from '../../types/tool';
 
 const guide: SeoGuide = {
   intro:
-    'การวางแผนเครือข่าย IP, ตั้งค่า Firewall Security Group, แบ่ง VLAN หรือคอนฟิก VPC บน Cloud ต้องคำนวณเลข Subnet Mask, Wildcard Mask, Network Address, Broadcast Address และช่วง IP ที่ใช้งานได้จริงจากรูปแบบ CIDR (เช่น /24 หรือ /26) ให้แม่นยำ เครื่องมือคำนวณ IP Subnet Mask / CIDR คำนวณด้วย Bitwise Math ในเบราว์เซอร์ทันทีครบทุกค่าที่วิศวกรเครือข่ายต้องการ',
+    'การวางแผนเครือข่าย IP, ตั้งค่า Firewall Security Group, แบ่ง VLAN หรือคอนฟิก VPC บน Cloud ต้องคำนวณเลข Subnet Mask, Wildcard Mask, Network Address, Broadcast Address และช่วง IP ที่ใช้งานได้จริงจากรูปแบบ CIDR (เช่น /24 หรือ /26) ให้แม่นยำ เครื่องมือคำนวณ IP Subnet Mask / CIDR คำนวณด้วย Bitwise Math ในเบราว์เซอร์ทันทีครบทุกค่าที่วิศวกรเครือข่ายต้องการ ช่วยวิศวกรเครือข่ายและผู้ดูแลระบบวางแผนแบ่งวง IP, Subnet Mask, Gateway และช่วง Host ที่ใช้งานได้จริงโดยไม่ต้องคำนวณเลขฐานสองเอง',
   steps: [
     'กรอกหมายเลข IPv4 Address ที่ต้องการตรวจสอบ (เช่น 192.168.1.10 หรือ 10.0.0.0)',
     'เลือกค่า CIDR Prefix ตั้งแต่ /0 ถึง /32 จากเมนูตัวเลือก',

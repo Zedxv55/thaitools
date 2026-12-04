@@ -2,7 +2,7 @@ import type { SeoGuide } from '../../types/tool';
 
 const guide: SeoGuide = {
   intro:
-    'นักพัฒนา TypeScript ที่เชื่อมต่อกับ REST API ภายนอกมักต้องเสียเวลาเขียน interface ตามโครงสร้าง JSON Response ที่มีฟิลด์ซ้อนกันหลายชั้นด้วยมือ เครื่องมือแปลง JSON เป็น TypeScript Interface อัตโนมัติจะวิเคราะห์ชนิดข้อมูลจริง (string, number, boolean, null, Array และ Nested Object) แล้วสร้าง TypeScript Interface พร้อม export ให้คัดลอกไปวางในโปรเจกต์ได้ทันที',
+    'นักพัฒนา TypeScript ที่เชื่อมต่อกับ REST API ภายนอกมักต้องเสียเวลาเขียน interface ตามโครงสร้าง JSON Response ที่มีฟิลด์ซ้อนกันหลายชั้นด้วยมือ เครื่องมือแปลง JSON เป็น TypeScript Interface อัตโนมัติจะวิเคราะห์ชนิดข้อมูลจริง (string, number, boolean, null, Array และ Nested Object) แล้วสร้าง TypeScript Interface พร้อม export ให้คัดลอกไปวางในโปรเจกต์ได้ทันที ช่วยให้โปรแกรมเมอร์แปลงตัวอย่าง Response จาก REST API เป็น Interface และ Type ของ TypeScript ได้ถูกต้องลดการพิมพ์มือซ้ำซ้อน',
   steps: [
     'ตั้งชื่อ Root Interface ที่ต้องการด้านบน (ค่าเริ่มต้นคือ ApiResponse)',
     'วางตัวอย่างข้อมูล JSON จาก API Response หรือไฟล์ข้อมูลลงในช่องด้านซ้าย',
