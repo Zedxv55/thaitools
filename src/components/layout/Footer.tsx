@@ -17,7 +17,7 @@ export function Footer() {
                 <img
                   src="/logo.png"
                   alt="ThaiTools"
-                  width={143}
+                  width={130}
                   height={40}
                   decoding="async"
                   className="h-9 sm:h-10 w-auto object-contain"
@@ -28,7 +28,7 @@ export function Footer() {
                 <img
                   src="/logo-dark.png"
                   alt="ThaiTools"
-                  width={143}
+                  width={130}
                   height={40}
                   decoding="async"
                   className="h-9 sm:h-10 w-auto object-contain"

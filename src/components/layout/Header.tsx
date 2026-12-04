@@ -72,7 +72,7 @@ export function Header() {
             <img
               src="/logo.png"
               alt="ThaiTools"
-              width={128}
+              width={117}
               height={36}
               decoding="async"
               className="h-8 sm:h-9 w-auto object-contain"
@@ -83,7 +83,7 @@ export function Header() {
             <img
               src="/logo-dark.png"
               alt="ThaiTools"
-              width={128}
+              width={117}
               height={36}
               decoding="async"
               className="h-8 sm:h-9 w-auto object-contain"

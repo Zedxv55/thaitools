@@ -38,9 +38,13 @@
 ---
 
 ## งานปรับปรุงรอบล่าสุด (ตรวจโลโก้ & สวิตช์สลับโหมดวงกลม)
-- ⛔ **ขั้น 1 (ตรวจไฟล์โลโก้ — หยุดตามเงื่อนไข)**: ตรวจสอบขนาดและ SHA-256 ของไฟล์ใน `public/` พบว่ายังไม่ตรงกับค่าที่กำหนด (`public/logo.png` ยังเป็น 512×144 `7853df9ad7d8873b`, `public/logo-dark.png` เป็น 512×144 `926396c4c16e6dbc`, `public/logo-mark.png` เป็น 512×512 `e565d0927d3f14d8`, `public/favicon.ico` เป็น `1420058752a163a2`) จึง **หยุดขั้น 1** โดยไม่สร้าง `check-brand.mjs`/`brand.lock.json` และไม่แก้ไขไฟล์ภาพใด ๆ
+- ✅ **ขั้น 1 (โลโก้ช้างในเฟืองจาก SVG ต้นฉบับ & Brand Lock)**:
+  - เขียน `public/logo-mark.svg` (`SHA-256: 6f1c7ff3808e1828...`), `public/logo.svg` (`SHA-256: abfee8cd52d473b0...`), `public/logo-dark.svg` (`#141d37` → `#f1f5f9`) และ `public/favicon.svg` (พื้นขาวมุมมน rx 22% ซ้อนมาร์ก 84% ตรงกลาง)
+  - สร้าง `scripts/generate-brand.mjs` (ใช้ `sharp` + `png-to-ico`) แปลง SVG เป็น `logo.png/.webp` (`1200×369`), `logo-dark.png/.webp` (`1200×369`), `logo-mark.png` (`512×512`), `favicon-16/32/48/64.png`, `favicon.ico` (16/32/48), `apple-touch-icon.png` (`180×180`), `icon-192/512.png`, `icon-maskable-512.png` และ `og-image.png` (`1200×630`) พร้อมรันอัตโนมัติใน `prebuild`
+  - สร้าง `scripts/brand.lock.json` และ `scripts/check-brand.mjs` ตรวจแฮช SVG และขนาดภาพ PNG ก่อน build, ปรับสัดส่วน Header (`117×36`) / Footer (`130×40`) และเชื่อม `favicon.svg` + metadata ใน `index.html` / หน้าที่ prerender ทุกหน้า
 - ✅ **ขั้น 2 (สวิตช์สลับโหมดสว่าง/มืด พร้อมแอนิเมชันวงกลม)**:
   - สร้าง `src/components/layout/ThemeSwitch.tsx` (`<button role="switch" aria-checked aria-label="โหมดสว่าง">`, ราง pill ~56×30px, พื้นที่แตะ 56×44px, ไอคอน Sun/Moon หมุน-เฟด + รายละเอียดเมฆ/ดาว) และใส่ทั้งใน Header และเมนูมือถือ
   - อัปเกรด `src/components/layout/ThemeProvider.tsx`, `src/utils/themeTransition.ts`, `src/index.css` และ `index.html`: รองรับ `document.startViewTransition` + `flushSync` อนิเมต `clip-path: circle()` ขยายออกจากจุดกดเมื่อเปิดสว่าง และหดกลับเข้าจุดกดเมื่อปิดเป็นมืด (~620ms), ส่งจุดกึ่งกลาง Orb จาก `AssistantOrb.tsx`, อัปเดต `<meta name="theme-color">`, กันกดรัว และ fallback เป็น crossfade ≤150ms / สลับทันทีเมื่อ `prefers-reduced-motion`
-  - ผ่าน `npm run lint`, `npm test` (รวม `src/utils/themeTransition.test.ts`), `npm run build` และ Playwright (คลิก, รีโหลดค้างค่า, ปุ่ม Space, กดรัว 10 ครั้ง, Assistant Orb, `prefers-reduced-motion`, มือถือ 375px และหน้าเครื่องมือภาพ, 0 console errors)
-  - ⚠️ **ส่วนที่ต้องทดสอบเพิ่มเติมบนอุปกรณ์จริง**: ตรวจสอบความลื่นไหลของ View Transitions 60fps บนเบราว์เซอร์ iOS Safari / Android Chrome จริง และตรวจไฟล์โลโก้ใหม่เมื่ออัปโหลดเข้า `public/` แล้ว
+  - ผ่าน `npm run lint`, `npm run build` (รวม `prebuild`), `npm test` (89/89) และ Playwright ทั้งเดสก์ท็อปและมือถือ 375px ในโหมดสว่าง/มืด (0 console errors)
+  - ⚠️ **ส่วนที่ต้องเช็กเองบนมือถือจริง**: ตรวจการแสดงผลโลโก้บนแถบ Address/Tab และไอคอน Add to Home Screen รวมถึงความลื่นไหลของ View Transitions บน Safari iOS และ Android Chrome จริง
+

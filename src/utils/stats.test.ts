@@ -36,6 +36,11 @@ test('prerendered dist/index.html reflects live TOOL_COUNT and brand meta when b
     'dist/index.html <title> must contain current TOOL_COUNT',
   );
   assert.ok(html.includes(`${TOOL_COUNT} เครื่องมือ`), 'dist/index.html body/meta must include TOOL_COUNT');
+  assert.ok(html.includes('/favicon.svg'), 'dist/index.html must link favicon.svg');
+  assert.ok(html.includes('/favicon.ico'), 'dist/index.html must link favicon.ico');
+  assert.ok(html.includes('/favicon-32.png'), 'dist/index.html must link favicon-32.png');
+  assert.ok(html.includes('/favicon-16.png'), 'dist/index.html must link favicon-16.png');
+  assert.ok(html.includes('/apple-touch-icon.png'), 'dist/index.html must link apple-touch-icon.png');
   assert.ok(html.includes('/og-image.png'), 'dist/index.html must include og-image.png');
   assert.ok(html.includes('manifest.webmanifest'), 'dist/index.html must link manifest.webmanifest');
   assert.ok(html.includes('"@type":"Organization"'), 'dist/index.html must include Organization JSON-LD');

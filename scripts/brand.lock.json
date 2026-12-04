@@ -1,0 +1,20 @@
+{
+  "trimmedSvgSha256": {
+    "public/logo-mark.svg": "6f1c7ff3808e1828700d113b50fe2345c9b03da00dfd018735ca969e98bcf20a",
+    "public/logo.svg": "abfee8cd52d473b0e13c66f08918b03e1fed403a9f43c68b5e9357891484833e"
+  },
+  "expectedDimensions": {
+    "public/logo.png": { "width": 1200, "height": 369 },
+    "public/logo-dark.png": { "width": 1200, "height": 369 },
+    "public/logo-mark.png": { "width": 512, "height": 512 },
+    "public/og-image.png": { "width": 1200, "height": 630 },
+    "public/apple-touch-icon.png": { "width": 180, "height": 180 },
+    "public/icon-192.png": { "width": 192, "height": 192 },
+    "public/icon-512.png": { "width": 512, "height": 512 },
+    "public/icon-maskable-512.png": { "width": 512, "height": 512 },
+    "public/favicon-16.png": { "width": 16, "height": 16 },
+    "public/favicon-32.png": { "width": 32, "height": 32 },
+    "public/favicon-48.png": { "width": 48, "height": 48 },
+    "public/favicon-64.png": { "width": 64, "height": 64 }
+  }
+}
